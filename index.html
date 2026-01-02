@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CityPulse – Smart Complaint System</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background: #f5f6fa;
+}
+header {
+  background: #1e90ff;
+  padding: 18px;
+  color: white;
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+}
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 15px;
+}
+.card{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:18px;
+  box-shadow:0 3px 8px rgba(0,0,0,.1);
+}
+.btn{
+  background:#1e90ff;
+  padding:10px 14px;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+.btn:hover{background:#0b63c7}
+input,textarea{
+  width:100%;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid gray;
+}
+#map{height:370px;border-radius:10px;}
+.status-box{
+  padding:10px;
+  border-left:5px solid green;
+  background:#e9ffe9;
+}
+.preview-box{
+  margin-top:10px;
+  display:none;
+}
+.preview-box img{
+  width:200px;
+  border-radius:10px;
+  border:1px solid gray;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+CITYPULSE – SMART COMPLAINT MANAGEMENT
+</header>
+
+<div class="container">
+
+<!-- Complaint Form -->
+<div class="card">
+<h2>📝 Raise a Complaint</h2>
+
+<label>Your Name</label>
+<input type="text" placeholder="Enter your name">
+
+<label>Complaint Description</label>
+<textarea id="complaintText" placeholder="Type your issue..."></textarea>
+
+<!-- IMAGE -->
+<label>Upload Image (Optional)</label>
+<input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+
+<div class="preview-box" id="previewBox">
+  <p><b>Image Preview</b></p>
+  <img id="previewImg">
+</div>
+
+<!-- LOCATION -->
+<label>Location</label>
+<input id="locationBox" readonly placeholder="Location not detected yet">
+
+<button class="btn" onclick="getLocation()">📍 Detect My Location</button>
+
+<!-- AI -->
+<label>AI Predicted Category</label>
+<input id="category" readonly placeholder="Category will appear here">
+
+<button class="btn" onclick="detectAI()">Detect with AI 🤖</button>
+<button class="btn" onclick="submitComplaint()">Submit Complaint</button>
+</div>
+
+<!-- Heatmap -->
+<div class="card">
+<h2>🔥 Heat Map of Reported Issues</h2>
+<div id="map"></div>
+</div>
+
+<!-- Status -->
+<div class="card">
+<h2>📡 Complaint Status</h2>
+<div class="status-box">
+Issue Status: <b>In Progress</b> ⏳
+</div>
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+// AI Prediction
+function detectAI(){
+ let text = document.getElementById("complaintText").value.toLowerCase();
+ let result="General Issue";
+ if(text.includes("road") || text.includes("pothole")) result="Road Damage";
+ else if(text.includes("water")) result="Water Problem";
+ else if(text.includes("street") || text.includes("light")) result="Street Light Issue";
+ else if(text.includes("garbage") || text.includes("waste")) result="Garbage Issue";
+ document.getElementById("category").value=result;
+}
+
+// Image Preview
+function previewImage(){
+  const file = document.getElementById("imageInput").files[0];
+  const preview = document.getElementById("previewImg");
+  const box = document.getElementById("previewBox");
+
+  if(file){
+    preview.src = URL.createObjectURL(file);
+    box.style.display = "block";
+  }
+}
+
+// Submit
+function submitComplaint(){
+  alert("Complaint Submitted Successfully with Location & Image Support Ready!");
+}
+
+// ---- MAP ----
+var map = L.map('map').setView([17.3850, 78.4867], 12);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {})
+.addTo(map);
+
+var userMarker = null;
+
+// ---- LOCATION DETECTION ----
+function getLocation(){
+ if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(success, error);
+ } else {
+   alert("Geolocation not supported");
+ }
+}
+
+function success(position){
+ let lat = position.coords.latitude;
+ let lon = position.coords.longitude;
+
+ document.getElementById("locationBox").value = lat + ", " + lon;
+
+ if(userMarker) map.removeLayer(userMarker);
+
+ userMarker = L.marker([lat, lon]).addTo(map)
+ .bindPopup("Your Complaint Location").openPopup();
+
+ map.setView([lat, lon], 15);
+}
+
+function error(){
+ alert("Unable to fetch location. Enable GPS.");
+}
+
+// Heatmap Points
+var points = [
+ [17.3850, 78.4867],
+ [17.3950, 78.4967],
+ [17.3750, 78.4767],
+ [17.3650, 78.4667],
+];
+
+points.forEach(p=>{
+ L.circle(p,{radius:300,color:"red"}).addTo(map);
+});
+</script>
+
+</body>
+</html>
+
